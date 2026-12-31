@@ -3,6 +3,11 @@
 // Supported operations: addition (+), subtraction (-), multiplication (*), division (/),
 // modulo (%), exponentiation (**), square root (sqrt), scientific unary operations,
 // and factorial (!).
+const constants = {
+  pi: Math.PI,
+  e: Math.E,
+};
+
 function requireFiniteOperands(...operands) {
   if (!operands.every(Number.isFinite)) {
     throw new Error("Both operands must be finite numbers.");
@@ -125,6 +130,11 @@ function calculate(left, operator, right) {
 }
 
 function main(args) {
+  if (args.length === 1 && Object.hasOwn(constants, args[0].toLowerCase())) {
+    console.log(constants[args[0].toLowerCase()]);
+    return;
+  }
+
   const scientificOperations = new Set([
     "sqrt",
     "sin",
@@ -145,7 +155,7 @@ function main(args) {
     if (args[1].trim() === "") {
       throw new Error("Both operands must be finite numbers.");
     }
-    console.log(calculate(Number(args[1]), args[0]));
+    console.log(calculate(parseOperand(args[1]), args[0]));
     return;
   }
 
@@ -158,8 +168,18 @@ function main(args) {
     throw new Error("Both operands must be finite numbers.");
   }
 
-  const result = calculate(Number(leftInput), operator, Number(rightInput));
+  const leftValue = parseOperand(leftInput);
+  const rightValue = parseOperand(rightInput);
+  const result = calculate(leftValue, operator, rightValue);
   console.log(result);
+}
+
+function parseOperand(input) {
+  const normalizedInput = input.trim();
+  if (Object.hasOwn(constants, normalizedInput.toLowerCase())) {
+    return constants[normalizedInput.toLowerCase()];
+  }
+  return Number(normalizedInput);
 }
 
 if (require.main === module) {
@@ -182,4 +202,5 @@ module.exports = {
   logarithm,
   naturalLogarithm,
   factorial,
+  constants,
 };

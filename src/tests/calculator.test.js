@@ -13,6 +13,7 @@ const {
   logarithm,
   naturalLogarithm,
   factorial,
+  constants,
 } = require("../calculator.js");
 
 const calculatorPath = path.join(__dirname, "..", "calculator.js");
@@ -34,6 +35,13 @@ test("calculates the examples shown in the extended operations image", () => {
   assert.equal(modulo(5, 2), 1);
   assert.equal(power(2, 3), 8);
   assert.equal(squareRoot(16), 4);
+});
+
+test("provides pi and e constants", () => {
+  assert.equal(constants.pi, Math.PI);
+  assert.equal(constants.e, Math.E);
+  assert.equal(calculate(constants.pi, "*", 2), Math.PI * 2);
+  assert.equal(calculate(constants.e, "**", 2), Math.E ** 2);
 });
 
 test("supports negative and fractional operands for every operation", () => {
@@ -154,6 +162,26 @@ test("CLI prints the square root results shown in the examples", () => {
     [["sqrt", "9"], "3"],
     [["sqrt", "16"], "4"],
   ]) {
+    const result = spawnSync(process.execPath, [calculatorPath, ...args], {
+      encoding: "utf8",
+    });
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout.trim(), expected);
+    assert.equal(result.stderr, "");
+  }
+});
+
+test("CLI prints constants and supports constants in expressions", () => {
+  const examples = [
+    [["pi"], String(Math.PI)],
+    [["e"], String(Math.E)],
+    [["pi", "*", "2"], String(Math.PI * 2)],
+    [["e", "**", "2"], String(Math.E ** 2)],
+    [["sin", "pi"], String(Math.sin(Math.PI))],
+  ];
+
+  for (const [args, expected] of examples) {
     const result = spawnSync(process.execPath, [calculatorPath, ...args], {
       encoding: "utf8",
     });
