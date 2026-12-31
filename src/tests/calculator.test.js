@@ -2,7 +2,18 @@ const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
 const path = require("node:path");
 const { test } = require("node:test");
-const { calculate, modulo, power, squareRoot } = require("../calculator.js");
+const {
+  calculate,
+  modulo,
+  power,
+  squareRoot,
+  sine,
+  cosine,
+  tangent,
+  logarithm,
+  naturalLogarithm,
+  factorial,
+} = require("../calculator.js");
 
 const calculatorPath = path.join(__dirname, "..", "calculator.js");
 
@@ -60,6 +71,34 @@ test("calculates square roots and rejects negative inputs", () => {
     () => calculate(-1, "sqrt"),
     /square root of a negative number/,
   );
+});
+
+test("calculates trigonometric functions in radians", () => {
+  assert.equal(sine(0), 0);
+  assert.equal(cosine(0), 1);
+  assert.ok(Math.abs(tangent(Math.PI / 4) - 1) < 1e-12);
+  assert.equal(calculate(0, "sin"), 0);
+  assert.equal(calculate(0, "cos"), 1);
+  assert.ok(Math.abs(calculate(Math.PI / 4, "tan") - 1) < 1e-12);
+});
+
+test("calculates base-10 and natural logarithms", () => {
+  assert.equal(logarithm(100), 2);
+  assert.equal(calculate(100, "log"), 2);
+  assert.ok(Math.abs(naturalLogarithm(Math.E) - 1) < 1e-12);
+  assert.ok(Math.abs(calculate(Math.E, "ln") - 1) < 1e-12);
+  assert.throws(() => logarithm(0), /logarithm of a number less than or equal to zero/);
+  assert.throws(() => calculate(-1, "ln"), /logarithm of a number less than or equal to zero/);
+});
+
+test("calculates factorials and rejects invalid inputs", () => {
+  assert.equal(factorial(0), 1);
+  assert.equal(factorial(5), 120);
+  assert.equal(calculate(6, "factorial"), 720);
+  assert.equal(calculate(6, "!"), 720);
+  assert.throws(() => factorial(-1), /non-negative integer/);
+  assert.throws(() => factorial(1.5), /non-negative integer/);
+  assert.throws(() => factorial(171), /too large/);
 });
 
 test("rejects division by positive or negative zero", () => {
@@ -125,11 +164,36 @@ test("CLI prints the square root results shown in the examples", () => {
   }
 });
 
+test("CLI prints scientific operation results", () => {
+  const examples = [
+    [["sin", "0"], "0"],
+    [["cos", "0"], "1"],
+    [["log", "100"], "2"],
+    [["ln", "1"], "0"],
+    [["factorial", "5"], "120"],
+    [["!", "6"], "720"],
+  ];
+
+  for (const [args, expected] of examples) {
+    const result = spawnSync(process.execPath, [calculatorPath, ...args], {
+      encoding: "utf8",
+    });
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout.trim(), expected);
+    assert.equal(result.stderr, "");
+  }
+});
+
 test("CLI reports invalid input and arithmetic errors", () => {
   const invalidCases = [
     { args: ["1", "/", "0"], message: /Cannot divide by zero/ },
     { args: ["1", "%", "0"], message: /Cannot calculate modulo by zero/ },
     { args: ["sqrt", "-1"], message: /square root of a negative number/ },
+    { args: ["log", "0"], message: /logarithm of a number less than or equal to zero/ },
+    { args: ["ln", "-1"], message: /logarithm of a number less than or equal to zero/ },
+    { args: ["factorial", "-1"], message: /non-negative integer/ },
+    { args: ["!", "1.5"], message: /non-negative integer/ },
     { args: ["one", "+", "2"], message: /finite numbers/ },
     { args: ["", "+", "2"], message: /finite numbers/ },
     { args: ["1", "+"], message: /Usage:/ },
