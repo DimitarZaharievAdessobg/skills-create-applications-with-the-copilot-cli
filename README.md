@@ -19,6 +19,13 @@ Scientific unary operations use `node src/calculator.js <operation> <number>`. T
 - `node src/calculator.js factorial 5`
 - `node src/calculator.js ! 6`
 
+Constants `pi` and `e` can be printed or used in binary expressions.
+
+- `node src/calculator.js pi`
+- `node src/calculator.js e`
+- `node src/calculator.js pi * 2`
+- `node src/calculator.js e ** 2`
+
 <div align="center">
 
 # 🎉 Congratulations DimitarZaharievAdessobg! 🎉
