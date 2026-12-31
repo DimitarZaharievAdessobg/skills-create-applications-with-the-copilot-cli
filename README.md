@@ -1,3 +1,24 @@
+# Calculator CLI
+
+Run binary operations with `node src/calculator.js <number> <operator> <number>`.
+
+Examples:
+
+- `node src/calculator.js 2 + 3`
+- `node src/calculator.js 2 ** 3`
+- `node src/calculator.js 5 % 2`
+
+Scientific unary operations use `node src/calculator.js <operation> <number>`. Trigonometric functions use radians.
+
+- `node src/calculator.js sin 0`
+- `node src/calculator.js cos 0`
+- `node src/calculator.js tan 1`
+- `node src/calculator.js log 100`
+- `node src/calculator.js ln 1`
+- `node src/calculator.js sqrt 16`
+- `node src/calculator.js factorial 5`
+- `node src/calculator.js ! 6`
+
 <div align="center">
 
 # 🎉 Congratulations DimitarZaharievAdessobg! 🎉
